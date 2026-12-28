@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101116">
+<title>DISCIPLINE</title>
+<style>
+:root{color-scheme:dark;--bg:#101116;--panel:#191b23;--panel2:#222530;--text:#f4f5f8;--muted:#9a9eae;--green:#a6f06a;--red:#ff7777;--line:#303341}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,sans-serif}
+.app{max-width:520px;margin:auto;min-height:100vh;padding:0 17px 90px}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 2px 17px}
+.logo{font-size:19px;font-weight:900;letter-spacing:2px}.logo span{color:var(--green)}
+.pill{border:1px solid #414554;color:var(--muted);padding:7px 10px;border-radius:20px;font-size:11px}
+h1{font-size:25px;margin:8px 0 4px}h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted)}.small{font-size:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:17px;margin:13px 0}
+.xp-head{display:flex;justify-content:space-between;align-items:end}.xp{font-size:38px;font-weight:850}
+.progress{height:9px;background:#30333e;border-radius:20px;overflow:hidden;margin:13px 0 8px}.progress>div{height:100%;background:var(--green);width:0%;transition:width .25s}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--panel2);border-radius:14px;padding:12px}.stat b{display:block;font-size:20px;margin-top:3px}
+.section{display:flex;align-items:center;justify-content:space-between;margin:23px 2px 10px}
+button{border:0;border-radius:12px;padding:11px 14px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--green);color:#17200f}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.goal{display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px;margin:9px 0}
+.goal-info{flex:1;min-width:0}.goal-title{font-weight:700;overflow-wrap:anywhere}.goal-meta{font-size:12px;color:var(--muted);margin-top:4px}
+.goal-actions{display:flex;gap:6px}.iconbtn{padding:9px 10px;font-size:12px}.done{background:#263b22;color:var(--green)}.fail{background:#402626;color:var(--red)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#15171e;border-top:1px solid var(--line);display:flex;justify-content:center;padding:9px 10px;z-index:3}
+nav button{background:transparent;color:var(--muted);flex:1;max-width:170px;font-size:12px;padding:9px 5px}nav button.active{color:var(--green)}
+.view{display:none}.view.active{display:block}
+.league-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}
+input{width:100%;background:var(--panel2);border:1px solid #414554;color:var(--text);padding:12px;border-radius:11px;font:inherit;margin:6px 0 12px}
+label{font-size:12px;color:var(--muted)}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{font-size:12px;line-height:1.5;color:var(--muted)}.empty{text-align:center;padding:25px 10px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#303541;color:white;padding:11px 16px;border-radius:12px;display:none;z-index:5;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">DISC<span>IP</span>LINE</div><div class="pill" id="leaguePill">BRONZE LEAGUE</div></header>
+
+<section id="home" class="view active">
+<div class="muted small" id="dateText">TVOJ PROGRES</div>
+<h1>Buduj svoju disciplínu.</h1>
+<p class="muted small">Každý splnený cieľ je krok dopredu.</p>
+<div class="card">
+<div class="xp-head"><div><div class="muted small">TVOJE XP</div><div class="xp" id="xpValue">0 XP</div></div><div class="pill" id="leagueBadge">BRONZE</div></div>
+<div class="progress"><div id="xpBar"></div></div>
+<div class="xp-head small muted"><span id="xpProgress">0 / 1 000 XP</span><span id="nextLeague">Ďalšia: Silver</span></div>
+</div>
+<div class="stats">
+<div class="stat"><span class="muted small">Dnešné ciele</span><b id="todayCount">0 / 0</b></div>
+<div class="stat"><span class="muted small">Dokončené celkovo</span><b id="doneCount">0</b></div>
+</div>
+<div class="section"><h2>Dnešné ciele</h2><button class="primary" onclick="showView('goals')">+ Pridať</button></div>
+<div id="homeGoals"></div>
+<div class="card"><div class="small muted">TVOJE PRAVIDLO</div><p>Splnený cieľ pridá jeho XP. Nesplnený cieľ odpočíta nastavenú penalizáciu. XP neklesnú pod nulu.</p></div>
+</section>
+
+<section id="goals" class="view">
+<div class="muted small">TVORBA A SPRÁVA</div><h1>Tvoje ciele</h1>
+<p class="muted small">Každému cieľu nastav vlastnú odmenu aj penalizáciu.</p>
+<div class="card">
+<h2 id="formTitle">Nový cieľ</h2>
+<label for="goalName">Názov cieľa</label><input id="goalName" maxlength="48" placeholder="Napr. 30 minút šachu">
+<div class="form-grid">
+<div><label for="reward">Odmena (XP)</label><input id="reward" type="number" min="1" max="1000" value="50"></div>
+<div><label for="penalty">Penalizácia (XP)</label><input id="penalty" type="number" min="0" max="1000" value="20"></div>
+</div>
+<button class="primary" style="width:100%" onclick="saveGoal()">Uložiť cieľ</button>
+<button class="secondary" id="cancelEdit" style="width:100%;margin-top:8px;display:none" onclick="resetForm()">Zrušiť úpravu</button>
+</div>
+<div class="section"><h2>Zoznam cieľov</h2></div>
+<div id="allGoals"></div>
+</section>
+
+<section id="leagues" class="view">
+<div class="muted small">POSTUP A ODMENY</div><h1>Ligy</h1>
+<p class="muted small">Vyššia liga odomyká viac plánovaného času v zábavných aplikáciách.</p>
+<div class="card" id="leagueSummary"></div>
+<div class="card">
+<h2>Ligový rebríček</h2>
+<div class="league-row"><div><b>Bronze</b><div class="small muted">0 XP</div></div><span class="small muted">0 min/deň</span></div>
+<div class="league-row"><div><b>Silver</b><div class="small muted">1 000 XP</div></div><span class="small muted">15 min/deň</span></div>
+<div class="league-row"><div><b>Gold</b><div class="small muted">2 500 XP</div></div><span class="small muted">30 min/deň</span></div>
+<div class="league-row"><div><b>Platinum</b><div class="small muted">5 000 XP</div></div><span class="small muted">45 min/deň</span></div>
+<div class="league-row"><div><b>Diamond</b><div class="small muted">8 000 XP</div></div><span class="small muted">60 min/deň</span></div>
+</div>
+</section>
+
+<section id="settings" class="view">
+<div class="muted small">NASTAVENIA</div><h1>App access</h1>
+<div class="card">
+<h2>Plánovaný denný limit</h2>
+<div class="xp" id="allowance">0 min/deň</div>
+<p class="note">Toto je zatiaľ iba náhľad pravidla podľa ligy. Tento prototyp zatiaľ nedokáže reálne blokovať ani merať Instagram, TikTok či YouTube.</p>
+</div>
+<div class="card">
+<h2>Aplikácie, ktoré chceš obmedziť</h2>
+<label><input type="checkbox" checked style="width:auto">Instagram</label><br><br>
+<label><input type="checkbox" checked style="width:auto">TikTok</label><br><br>
+<label><input type="checkbox" checked style="width:auto">YouTube</label>
+</div>
+<div class="card">
+<h2>Údaje</h2>
+<p class="note">Tvoje ciele a XP sa ukladajú v tomto prehliadači na tomto zariadení.</p>
+<button class="secondary" style="width:100%" onclick="if(confirm('Naozaj chceš vymazať všetky ciele a XP?')){localStorage.removeItem(KEY);location.reload()}">Vymazať všetky údaje</button>
+</div>
+</section>
+</div>
+<nav>
+<button class="active" data-view="home" onclick="showView('home')">⌂<br>Prehľad</button>
+<button data-view="goals" onclick="showView('goals')">＋<br>Ciele</button>
+<button data-view="leagues" onclick="showView('leagues')">◇<br>Ligy</button>
+<button data-view="settings" onclick="showView('settings')">⚙<br>Nastavenia</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='discipline-prototype-v1';
+const tiers=[{name:'Bronze',min:0,minutes:0},{name:'Silver',min:1000,minutes:15},{name:'Gold',min:2500,minutes:30},{name:'Platinum',min:5000,minutes:45},{name:'Diamond',min:8000,minutes:60}];
+let state=load(),editing=null;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{xp:0,goals:[]}}catch(e){return{xp:0,goals:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function tier(){return [...tiers].reverse().find(t=>state.xp>=t.min)||tiers[0]}
+function nextTier(){return tiers.find(t=>t.min>state.xp)}
+function today(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='goals')renderGoals()}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2300)}
+function render(){
+let t=tier(),n=nextTier(),pct=n?Math.min(100,(state.xp-t.min)/(n.min-t.min)*100):100;
+document.getElementById('xpValue').textContent=state.xp.toLocaleString('sk-SK')+' XP';
+document.getElementById('leaguePill').textContent=t.name.toUpperCase()+' LEAGUE';
+document.getElementById('leagueBadge').textContent=t.name.toUpperCase();
+document.getElementById('xpBar').style.width=pct+'%';
+document.getElementById('xpProgress').textContent=n?state.xp.toLocaleString('sk-SK')+' / '+n.min.toLocaleString('sk-SK')+' XP':'Maximálna liga dosiahnutá';
+document.getElementById('nextLeague').textContent=n?'Ďalšia: '+n.name:'MAX LEVEL';
+document.getElementById('allowance').textContent=t.minutes+' min/deň';
+document.getElementById('dateText').textContent=new Date().toLocaleDateString('sk-SK',{weekday:'long',day:'numeric',month:'long'});
+let todays=state.goals.length,done=state.goals.filter(g=>g.lastDate===today()&&g.lastResult==='done').length;
+document.getElementById('todayCount').textContent=done+' / '+todays;
+document.getElementById('doneCount').textContent=state.goals.reduce((a,g)=>a+(g.completions||0),0);
+document.getElementById('homeGoals').innerHTML=state.goals.length?state.goals.map(goalCard).join(''):'<div class="empty">Zatiaľ nemáš žiadne ciele.<br>Pridaj svoj prvý cieľ.</div>';
+document.getElementById('leagueSummary').innerHTML='<div class="muted small">AKTUÁLNA LIGA</div><h2>'+t.name+'</h2><div class="muted small">'+state.xp.toLocaleString('sk-SK')+' XP · '+t.minutes+' minút denne</div>';
+renderGoals()
+}
+function goalCard(g){let acted=g.lastDate===today();return '<div class="goal"><div class="goal-info"><div class="goal-title">'+escapeHtml(g.name)+'</div><div class="goal-meta">+'+g.reward+' XP · −'+g.penalty+' XP'+(acted?' · '+(g.lastResult==='done'?'Splnené':'Nesplnené'):'')+'</div></div><div class="goal-actions">'+(acted?'<span class="pill">Hotovo</span>':'<button class="iconbtn done" onclick="resolveGoal(\''+g.id+'\',true)">✓</button><button class="iconbtn fail" onclick="resolveGoal(\''+g.id+'\',false)">✕</button>')+'</div></div>'}
+function renderGoals(){let el=document.getElementById('allGoals');if(!el)return;el.innerHTML=state.goals.length?state.goals.map(g=>'<div class="goal"><div class="goal-info"><div class="goal-title">'+escapeHtml(g.name)+'</div><div class="goal-meta">+'+g.reward+' XP · −'+g.penalty+' XP · splnené '+(g.completions||0)+'×</div></div><div class="goal-actions"><button class="iconbtn secondary" onclick="editGoal(\''+g.id+'\')">Upraviť</button><button class="iconbtn fail" onclick="deleteGoal(\''+g.id+'\')">✕</button></div></div>').join(''):'<div class="empty">Zatiaľ tu nie sú žiadne ciele.</div>'}
+function saveGoal(){
+let name=document.getElementById('goalName').value.trim(),reward=Number(document.getElementById('reward').value),penalty=Number(document.getElementById('penalty').value);
+if(!name){toast('Najskôr pomenuj cieľ.');return}
+if(!Number.isInteger(reward)||reward<1||reward>1000||!Number.isInteger(penalty)||penalty<0||penalty>1000){toast('XP musí byť celé číslo v povolenom rozsahu.');return}
+if(editing){let g=state.goals.find(x=>x.id===editing);if(g){g.name=name;g.reward=reward;g.penalty=penalty}}
+else state.goals.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name,reward,penalty,completions:0,lastDate:null,lastResult:null});
+resetForm();save();toast('Cieľ uložený.')
+}
+function editGoal(id){let g=state.goals.find(x=>x.id===id);if(!g)return;editing=id;document.getElementById('goalName').value=g.name;document.getElementById('reward').value=g.reward;document.getElementById('penalty').value=g.penalty;document.getElementById('formTitle').textContent='Upraviť cieľ';document.getElementById('cancelEdit').style.display='block';window.scrollTo({top:0,behavior:'smooth'})}
+function resetForm(){editing=null;document.getElementById('goalName').value='';document.getElementById('reward').value=50;document.getElementById('penalty').value=20;document.getElementById('formTitle').textContent='Nový cieľ';document.getElementById('cancelEdit').style.display='none'}
+function deleteGoal(id){if(!confirm('Odstrániť tento cieľ?'))return;state.goals=state.goals.filter(g=>g.id!==id);save();toast('Cieľ odstránený.')}
+function resolveGoal(id,success){let g=state.goals.find(x=>x.id===id);if(!g||g.lastDate===today())return;let before=tier().name;state.xp=Math.max(0,state.xp+(success?g.reward:-g.penalty));g.lastDate=today();g.lastResult=success?'done':'missed';if(success)g.completions=(g.completions||0)+1;save();let after=tier().name;toast((success?'Získavaš +':'Strácaš −')+(success?g.reward:g.penalty)+' XP'+(before!==after?' · Nová liga: '+after:''))}
+render();
+</script>
+</body>
+</html>
